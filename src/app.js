@@ -13,12 +13,17 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Security middleware
-app.use(helmet());
+// Security middleware (relax in development so APIs work from any origin)
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: process.env.NODE_ENV === 'production' ? 'same-site' : 'cross-origin' }
+}));
 
-// CORS
+// CORS - in development allow any origin so you can test from Postman, browser, etc.
+const corsOrigin = process.env.NODE_ENV === 'development'
+    ? true
+    : (process.env.CLIENT_URL || '*');
 app.use(cors({
-    origin: process.env.CLIENT_URL || '*',
+    origin: corsOrigin,
     credentials: true
 }));
 
